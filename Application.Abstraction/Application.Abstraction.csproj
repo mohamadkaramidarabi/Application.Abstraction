@@ -1,0 +1,79 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+
+
+  <PropertyGroup>
+
+    <TargetFramework>net10.0</TargetFramework>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <Nullable>enable</Nullable>
+
+
+
+    <IsPackable>true</IsPackable>
+
+    <PackageId>Application.Abstraction</PackageId>
+
+    <Version>1.0.0</Version>
+
+    <Authors>Mohammad</Authors>
+
+    <Company>Mohammad</Company>
+
+    <Description>CQRS abstractions for .NET application layers using SimpleMediator and Core.Result.</Description>
+
+    <PackageTags>cqrs;mediator;result;application;dotnet;csharp</PackageTags>
+
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+
+    <RepositoryType>git</RepositoryType>
+
+    <RepositoryUrl>https://github.com/mohamadkaramidarabi/Application.Abstraction</RepositoryUrl>
+
+    <PackageProjectUrl>https://github.com/mohamadkaramidarabi/Application.Abstraction</PackageProjectUrl>
+
+
+
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <IncludeSymbols>true</IncludeSymbols>
+
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+  </PropertyGroup>
+
+
+
+  <ItemGroup>
+
+    <InternalsVisibleTo Include="Application.Abstraction.Tests" />
+
+  </ItemGroup>
+
+
+
+  <ItemGroup>
+
+    <None Include="README.md" Pack="true" PackagePath="\" />
+
+  </ItemGroup>
+
+
+
+  <ItemGroup>
+
+    <PackageReference Include="Core.Result" Version="1.1.0" />
+
+    <PackageReference Include="SimpleMediatorLib" Version="1.0.2" />
+
+  </ItemGroup>
+
+
+
+</Project>
+
+

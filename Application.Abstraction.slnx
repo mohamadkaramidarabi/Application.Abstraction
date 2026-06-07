@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Application.Abstraction/Application.Abstraction.csproj" />
+  <Project Path="Application.Abstraction.Tests/Application.Abstraction.Tests.csproj" />
+</Solution>
