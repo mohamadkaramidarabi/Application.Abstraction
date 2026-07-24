@@ -22,7 +22,7 @@
 
     <Company>Mohammad</Company>
 
-    <Description>CQRS abstractions for .NET application layers using SimpleMediator and Core.Result.</Description>
+    <Description>CQRS abstractions for .NET application layers using SimpleMediator and Arrow.</Description>
 
     <PackageTags>cqrs;mediator;result;application;dotnet;csharp</PackageTags>
 
@@ -58,7 +58,7 @@
 
   <ItemGroup>
 
-    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
 
   </ItemGroup>
 
@@ -66,7 +66,7 @@
 
   <ItemGroup>
 
-    <PackageReference Include="Core.Result" Version="1.1.0" />
+    <PackageReference Include="FP.Arrow.Core" Version="1.0.7" />
 
     <PackageReference Include="SimpleMediatorLib" Version="1.0.2" />
 

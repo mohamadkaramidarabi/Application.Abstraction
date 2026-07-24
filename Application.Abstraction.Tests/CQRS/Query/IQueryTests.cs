@@ -1,6 +1,6 @@
 using Application.Abstraction.CQRS.Query;
 using Application.Abstraction.CQRS.Result;
-using Core.Result;
+using Arrow.Core;
 using Shouldly;
 using SimpleMediator;
 
@@ -13,7 +13,7 @@ public class IQueryTests
     {
         var query = new TestQuery();
 
-        query.ShouldBeAssignableTo<IRequest<Result<string, SuccessResult, FailureResult>>>();
+        query.ShouldBeAssignableTo<IRequest<Either<Failure<FailureResult>, Success<string, SuccessResult>>>>();
         query.ShouldBeAssignableTo<IQuery<string>>();
     }
 

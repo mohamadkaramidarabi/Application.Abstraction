@@ -1,6 +1,6 @@
 ﻿using Application.Abstraction.CQRS.Request;
 using Application.Abstraction.CQRS.Result;
-using Core.Result;
+using Arrow.Core;
 
 namespace Application.Abstraction.CQRS.Command
 {
@@ -11,7 +11,7 @@ namespace Application.Abstraction.CQRS.Command
     public abstract class CommandHandler<TCommand, TResponse> : CustomRequestHandler<TCommand, TResponse>
         where TCommand : ICommand<TResponse> where TResponse : notnull
     {
-        public abstract override Task<Result<TResponse, SuccessResult, FailureResult>> Handle(TCommand request,
+        public abstract override Task<Either<Failure<FailureResult>, Success<TResponse, SuccessResult>>> Handle(TCommand request,
             CancellationToken cancellationToken);
     }
 }

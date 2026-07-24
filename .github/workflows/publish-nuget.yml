@@ -1,0 +1,92 @@
+name: Publish NuGet package
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Test, pack, and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag and main branch ancestry
+        id: version
+        shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          TAG_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release tag '$TAG_NAME'. Expected vMAJOR.MINOR.PATCH." >&2
+            exit 1
+          fi
+
+          git fetch origin main --no-tags
+          if ! git merge-base --is-ancestor "$TAG_SHA" origin/main; then
+            echo "Tag '$TAG_NAME' does not point to a commit reachable from main." >&2
+            exit 1
+          fi
+
+          version="${TAG_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Publishing version $version"
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore Application.Abstraction.slnx
+
+      - name: Run tests
+        run: dotnet test Application.Abstraction.slnx --no-restore --configuration Release
+
+      - name: Pack library
+        run: >-
+          dotnet pack Application.Abstraction/Application.Abstraction.csproj
+          --no-restore
+          --configuration Release
+          --output artifacts
+          /p:PackageVersion=${{ steps.version.outputs.version }}
+
+      - name: Authenticate with NuGet using Trusted Publishing
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish packages to NuGet
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          mapfile -t packages < <(find artifacts -maxdepth 1 -type f \( -name '*.nupkg' -o -name '*.snupkg' \) -print)
+          if [[ "${#packages[@]}" -eq 0 ]]; then
+            echo "No NuGet packages were generated." >&2
+            exit 1
+          fi
+
+          for package in "${packages[@]}"; do
+            dotnet nuget push "$package" \
+              --api-key "$NUGET_API_KEY" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done

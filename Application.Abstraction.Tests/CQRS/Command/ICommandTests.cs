@@ -1,6 +1,6 @@
 using Application.Abstraction.CQRS.Command;
 using Application.Abstraction.CQRS.Result;
-using Core.Result;
+using Arrow.Core;
 using Shouldly;
 using SimpleMediator;
 
@@ -14,7 +14,7 @@ public class ICommandTests
         var command = new TestCommand();
 
         command.ShouldBeAssignableTo<ICommand<Unit>>();
-        command.ShouldBeAssignableTo<IRequest<Result<Unit, SuccessResult, FailureResult>>>();
+        command.ShouldBeAssignableTo<IRequest<Either<Failure<FailureResult>, Success<Unit, SuccessResult>>>>();
     }
 
     [Fact]
@@ -22,7 +22,7 @@ public class ICommandTests
     {
         var command = new TestCommandWithResponse();
 
-        command.ShouldBeAssignableTo<IRequest<Result<int, SuccessResult, FailureResult>>>();
+        command.ShouldBeAssignableTo<IRequest<Either<Failure<FailureResult>, Success<int, SuccessResult>>>>();
         command.ShouldBeAssignableTo<ICommand<int>>();
     }
 

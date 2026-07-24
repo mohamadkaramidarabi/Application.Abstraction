@@ -1,26 +1,20 @@
 ﻿
 using Application.Abstraction.CQRS.Result;
-using Core.Result;
+using Arrow.Core;
 using SimpleMediator;
 
 namespace Application.Abstraction.CQRS.Request
 {
-    public abstract class CustomRequestHandler<TRequest, TResponse> : IRequestHandler<TRequest, Result<TResponse, SuccessResult, FailureResult>>
-    where TRequest : IRequest<Result<TResponse, SuccessResult, FailureResult>>
+    public abstract class CustomRequestHandler<TRequest, TResponse> : IRequestHandler<TRequest, Either<Failure<FailureResult>, Success<TResponse, SuccessResult>>>
+    where TRequest : IRequest<Either<Failure<FailureResult>, Success<TResponse, SuccessResult>>>
     where TResponse : notnull
     {
-        public abstract Task<Result<TResponse, SuccessResult, FailureResult>> Handle(TRequest request, CancellationToken cancellationToken);
+        public abstract Task<Either<Failure<FailureResult>, Success<TResponse, SuccessResult>>> Handle(TRequest request, CancellationToken cancellationToken);
 
-        public IConfigureSuccessResultBuilder<TResponse, SuccessResult, FailureResult> Success(SuccessResult type)
-        {
-            return Result<TResponse, SuccessResult, FailureResult>
-                .InitSuccess(type);
-        }
+        protected Either<Failure<FailureResult>, Success<TResponse, SuccessResult>> Success(SuccessResult status, TResponse data) =>
+            new Either<Failure<FailureResult>, Success<TResponse, SuccessResult>>.Right(new Success<TResponse, SuccessResult>(status, data));
 
-        public IConfigureFailureResultBuilder<TResponse, SuccessResult, FailureResult> Failure(FailureResult type)
-        {
-            return Result<TResponse, SuccessResult, FailureResult>
-                .InitFailure(type);
-        }
+        protected Either<Failure<FailureResult>, Success<TResponse, SuccessResult>> Failure(FailureResult status, string? message = null, params string[] errors) =>
+            new Either<Failure<FailureResult>, Success<TResponse, SuccessResult>>.Left(new Failure<FailureResult>(status, errors, message));
     }
 }
